@@ -2,11 +2,29 @@ import mongoose from 'mongoose';
 
 const shipmentSchema = new mongoose.Schema(
   {
+    // Básico
     origin: { type: String, required: true },
     destination: { type: String, required: true },
     client: { type: String, required: true },
     weight: { type: Number, default: 0 },
     status: { type: String, default: 'En preparación' },
+    
+    // Detallado (EDI ONE)
+    naviera: { type: String },
+    bl: { type: String },
+    fechaEmision: { type: String },
+    puertoInicio: { type: String },
+    puertoEmbarque: { type: String },
+    puertoDescarga: { type: String },
+    destinoFinal: { type: String },
+    prepaidCollect: { type: String },
+    contrato: { type: String },
+    primerViaje: { type: String },
+    primeraNaveLloyd: { type: String },
+    primeraNaveName: { type: String },
+    segundoViaje: { type: String },
+    segundaNaveLloyd: { type: String },
+    segundaNaveNombre: { type: String },
   },
   {
     timestamps: true,
@@ -26,6 +44,21 @@ export async function addShipment(data) {
     client: data.client,
     weight: data.weight || 0,
     status: data.status || 'En preparación',
+    naviera: data.naviera,
+    bl: data.bl,
+    fechaEmision: data.fechaEmision,
+    puertoInicio: data.puertoInicio,
+    puertoEmbarque: data.puertoEmbarque,
+    puertoDescarga: data.puertoDescarga,
+    destinoFinal: data.destinoFinal,
+    prepaidCollect: data.prepaidCollect,
+    contrato: data.contrato,
+    primerViaje: data.primerViaje,
+    primeraNaveLloyd: data.primeraNaveLloyd,
+    primeraNaveName: data.primeraNaveName,
+    segundoViaje: data.segundoViaje,
+    segundaNaveLloyd: data.segundaNaveLloyd,
+    segundaNaveNombre: data.segundaNaveNombre,
   });
 }
 

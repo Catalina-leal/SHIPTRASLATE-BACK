@@ -2,29 +2,77 @@ import mongoose from 'mongoose';
 
 const shipmentSchema = new mongoose.Schema(
   {
-    // Básico
+    documentNumber: { type: String, required: true },
     origin: { type: String, required: true },
     destination: { type: String, required: true },
     client: { type: String, required: true },
     weight: { type: Number, default: 0 },
     status: { type: String, default: 'En preparación' },
-    
-    // Detallado (EDI ONE)
-    naviera: { type: String },
-    bl: { type: String },
-    fechaEmision: { type: String },
-    puertoInicio: { type: String },
-    puertoEmbarque: { type: String },
-    puertoDescarga: { type: String },
-    destinoFinal: { type: String },
-    prepaidCollect: { type: String },
-    contrato: { type: String },
-    primerViaje: { type: String },
-    primeraNaveLloyd: { type: String },
-    primeraNaveName: { type: String },
-    segundoViaje: { type: String },
-    segundaNaveLloyd: { type: String },
-    segundaNaveNombre: { type: String },
+    dates: {
+      documentDate: { type: Date },
+      eta: { type: Date },
+      etd: { type: Date },
+    },
+    containers: [{
+      number: { type: String },
+      type: { type: String },
+      quantity: { type: Number },
+    }],
+    transport: {
+      loyd: { type: String },
+      voyage: { type: String },
+      vessel: { type: String },
+      carrier: { type: String },
+    },
+    goods: {
+      description: { type: String },
+      packages: { type: Number },
+      packageType: { type: String },
+    },
+    currency: { type: String },
+    amounts: [{
+      type: { type: String },
+      value: { type: Number },
+    }],
+    // Nuevos campos para múltiples mensajes EDI
+    isMultipleMessages: { type: Boolean, default: false },
+    ediMessages: [{
+      messageId: { type: String },
+      messageType: { type: String },
+      documentNumber: { type: String },
+      referenceNumber: { type: String },
+      origin: { type: String },
+      destination: { type: String },
+      client: { type: String },
+      weight: { type: Number },
+      status: { type: String },
+      dates: {
+        documentDate: { type: Date },
+        eta: { type: Date },
+        etd: { type: Date },
+      },
+      containers: [{
+        number: { type: String },
+        type: { type: String },
+        quantity: { type: Number },
+      }],
+      transport: {
+        loyd: { type: String },
+        voyage: { type: String },
+        vessel: { type: String },
+        carrier: { type: String },
+      },
+      goods: {
+        description: { type: String },
+        packages: { type: Number },
+        packageType: { type: String },
+      },
+      currency: { type: String },
+      amounts: [{
+        type: { type: String },
+        value: { type: Number },
+      }],
+    }],
   },
   {
     timestamps: true,
@@ -38,28 +86,51 @@ export async function getAllShipments() {
 }
 
 export async function addShipment(data) {
-  return Shipment.create({
-    origin: data.origin,
-    destination: data.destination,
-    client: data.client,
-    weight: data.weight || 0,
-    status: data.status || 'En preparación',
-    naviera: data.naviera,
-    bl: data.bl,
-    fechaEmision: data.fechaEmision,
-    puertoInicio: data.puertoInicio,
-    puertoEmbarque: data.puertoEmbarque,
-    puertoDescarga: data.puertoDescarga,
-    destinoFinal: data.destinoFinal,
-    prepaidCollect: data.prepaidCollect,
-    contrato: data.contrato,
-    primerViaje: data.primerViaje,
-    primeraNaveLloyd: data.primeraNaveLloyd,
-    primeraNaveName: data.primeraNaveName,
-    segundoViaje: data.segundoViaje,
-    segundaNaveLloyd: data.segundaNaveLloyd,
-    segundaNaveNombre: data.segundaNaveNombre,
-  });
+  // Si data es un array de mensajes EDI, crear un envío múltiple
+  if (Array.isArray(data)) {
+    const messages = data;
+    if (messages.length === 0) {
+      throw new Error('No hay mensajes EDI para procesar');
+    }
+
+    // Usar el primer mensaje como datos principales del envío
+    const firstMessage = messages[0];
+
+    return Shipment.create({
+      documentNumber: firstMessage.documentNumber || 'Sin número',
+      origin: firstMessage.origin,
+      destination: firstMessage.destination,
+      client: firstMessage.client,
+      weight: firstMessage.weight || 0,
+      status: firstMessage.status || 'En preparación',
+      dates: firstMessage.dates || {},
+      containers: firstMessage.containers || [],
+      transport: firstMessage.transport || {},
+      goods: firstMessage.goods || {},
+      currency: firstMessage.currency,
+      amounts: firstMessage.amounts || [],
+      isMultipleMessages: messages.length > 1,
+      ediMessages: messages,
+    });
+  } else {
+    // Envío único (compatibilidad hacia atrás)
+    return Shipment.create({
+      documentNumber: data.documentNumber || 'Sin número',
+      origin: data.origin,
+      destination: data.destination,
+      client: data.client,
+      weight: data.weight || 0,
+      status: data.status || 'En preparación',
+      dates: data.dates || {},
+      containers: data.containers || [],
+      transport: data.transport || {},
+      goods: data.goods || {},
+      currency: data.currency,
+      amounts: data.amounts || [],
+      isMultipleMessages: false,
+      ediMessages: [],
+    });
+  }
 }
 
 export async function findShipment(id) {

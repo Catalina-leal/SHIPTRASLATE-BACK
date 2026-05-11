@@ -10,7 +10,7 @@ export async function connectDB() {
     });
     console.log('MongoDB conectada correctamente');
   } catch (error) {
-    console.error('Error conectando con MongoDB:', error);
+    console.error('Error conectando con MongoDB:', error.message);
     process.exit(1);
   }
 }
